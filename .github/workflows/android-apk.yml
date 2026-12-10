@@ -28,12 +28,12 @@ jobs:
         run: npm install
       - name: Generate CROVE AI icons
         run: node scripts/generate-icons.mjs
-      - name: Generate native Android assets
-        run: npx capacitor-assets generate --android
       - name: Build web app
         run: npm run build
       - name: Add Android platform
         run: npx cap add android
+      - name: Generate native Android assets
+        run: npx capacitor-assets generate --android
       - name: Enable Android R8 obfuscation
         run: node scripts/enable-r8.mjs
       - name: Sync Capacitor
