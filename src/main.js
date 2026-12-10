@@ -1,4 +1,7 @@
 import './style.css';
+import { Capacitor } from '@capacitor/core';
+
+const API_ENDPOINT = Capacitor.isNativePlatform() ? 'https://croveai.pages.dev/api/chat' : '/api/chat';
 
 const form=document.getElementById('form');
 const input=document.getElementById('input');
@@ -34,7 +37,7 @@ async function ask(value){
   send.disabled=true;
   const reply=addMessage('assistant','Thinking...');
   try{
-    const response=await fetch('/api/chat',{
+    const response=await fetch(API_ENDPOINT,{
       method:'POST',
       headers:{'content-type':'application/json'},
       body:JSON.stringify({messages:history})
