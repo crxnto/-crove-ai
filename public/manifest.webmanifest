@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "CROVE AI",
+  "short_name": "CROVE AI",
+  "description": "Your AI, everyday. Created by the CROVE Team.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d0c",
+  "theme_color": "#090d0c",
+  "icons": [
+    {"src": "/icons/crove-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "/icons/crove-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable"}
+  ]
+}
