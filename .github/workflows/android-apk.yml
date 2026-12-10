@@ -38,6 +38,8 @@ jobs:
         run: node scripts/enable-r8.mjs
       - name: Sync Capacitor
         run: npx cap sync android
+      - name: Install CROVE launcher icon into Android resources
+        run: node scripts/install-android-launcher-icon.mjs
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
