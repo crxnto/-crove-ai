@@ -10,7 +10,7 @@
   "background_color": "#090d0c",
   "theme_color": "#090d0c",
   "icons": [
-    {"src": "/icons/crove-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
-    {"src": "/icons/crove-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable"}
+    {"src": "/icons/crove-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/crove-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
   ]
 }
