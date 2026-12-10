@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090d0c">
+  <meta name="description" content="CROVE AI — your AI, everyday. Created by the CROVE Team.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icons/crove-mark.svg">
+  <link rel="apple-touch-icon" href="/icons/crove-mark.svg">
+  <title>CROVE AI</title>
+</head>
+<body>
+  <div class="app">
+    <header class="top"><div class="brand">CROVE <b>AI</b></div><div class="pill"><i></i>YOUR AI ASSISTANT</div></header>
+    <main class="chat">
+      <section class="welcome" id="welcome">
+        <div class="orb"><img src="/icons/crove-mark.svg" alt="CROVE AI icon"></div>
+        <div class="eyebrow">YOUR AI, EVERYDAY</div>
+        <h1>What can I help<br><em>you with?</em></h1>
+        <p class="sub">Ask anything. Explore ideas, solve problems, and build something new.</p>
+        <div class="suggestions">
+          <button class="suggestion" data-p="Help me plan a new project from idea to launch."><strong>Start a project</strong><span>Turn an idea into a plan</span></button>
+          <button class="suggestion" data-p="Explain a difficult topic in simple words."><strong>Learn something</strong><span>Make complex topics clear</span></button>
+          <button class="suggestion" data-p="Give me creative ideas for a mobile app."><strong>Explore ideas</strong><span>Brainstorm something new</span></button>
+          <button class="suggestion" data-p="Help me write and debug clean code."><strong>Build with code</strong><span>Plan, write, and debug</span></button>
+        </div>
+      </section>
+      <section class="messages" id="messages" aria-live="polite"></section>
+    </main>
+    <footer class="composer-wrap">
+      <form class="composer" id="form"><textarea id="input" rows="1" maxlength="4000" placeholder="Message CROVE AI..." aria-label="Message CROVE AI"></textarea><button class="send" id="send" aria-label="Send">↑</button></form>
+      <p class="foot">CROVE AI may make mistakes. Verify important information.</p>
+    </footer>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
