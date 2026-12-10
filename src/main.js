@@ -1,7 +1,7 @@
 import './style.css';
 import { Capacitor } from '@capacitor/core';
 
-const API_ENDPOINT = Capacitor.isNativePlatform() ? 'https://croveai.pages.dev/api/chat' : '/api/chat';
+const API_ENDPOINT = Capacitor.isNativePlatform() ? 'https://crove-ai.cresantolasam13.workers.dev/api/chat' : '/api/chat';
 
 const form=document.getElementById('form');
 const input=document.getElementById('input');
