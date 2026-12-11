@@ -1,3 +1,4 @@
+import { LocalNotifications } from '@capacitor/local-notifications';
 const SUPABASE_URL = 'https://atofuefouirlswbbltvm.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_Md9HhCZa7YpOuPIBZtucYw_Muw2j4g9';
 const SESSION_KEY = 'cemel.auth.session.v1';
@@ -119,6 +120,36 @@ document.getElementById('account-button').addEventListener('click', () => {
 document.addEventListener('click', event => {
   if (!accountPanel.contains(event.target) && !document.getElementById('account-button').contains(event.target)) accountPanel.classList.add('hidden');
 });
+async function scheduleBirthdayGreeting(dateValue) {
+  if (!nativeApp) return 'Birthday saved. Notifications are available in the Android app.';
+  const permission = await LocalNotifications.checkPermissions();
+  const granted = permission.display === 'granted' ? permission : await LocalNotifications.requestPermissions();
+  if (granted.display !== 'granted') throw new Error('Allow CEMEL AI notifications in Android settings first.');
+  const parts = dateValue.split('-').map(Number);
+  const month = parts[1];
+  const day = parts[2];
+  if (!month || !day) throw new Error('Invalid birthday date.');
+  let exactAlarm = { exact_alarm: 'granted' };
+  if (window.Capacitor.getPlatform() === 'android') {
+    exactAlarm = await LocalNotifications.checkExactNotificationSetting();
+    if (exactAlarm.exact_alarm !== 'granted') {
+      exactAlarm = await LocalNotifications.changeExactNotificationSetting();
+    }
+  }
+  await LocalNotifications.cancel({ notifications: [{ id: 13013 }] });
+  await LocalNotifications.schedule({
+    notifications: [{
+      id: 13013,
+      title: 'Happy Birthday!',
+      body: 'CEMEL AI wishes you a wonderful birthday. Have an amazing day!',
+      schedule: { on: { month, day, hour: 9, minute: 0 }, allowWhileIdle: true },
+      extra: { type: 'birthday-greeting' }
+    }]
+  });
+  return exactAlarm.exact_alarm === 'granted'
+    ? 'Birthday saved. Your yearly 9:00 AM reminder is scheduled.'
+    : 'Birthday saved. Reminder is scheduled, but Android may delay it until exact-alarm access is allowed.';
+}
 saveBirthday.addEventListener('click', async () => {
   if (!session || !birthdayInput.value) { saveBirthday.textContent = 'Choose your birthday'; return; }
   saveBirthday.disabled = true;
@@ -126,14 +157,14 @@ saveBirthday.addEventListener('click', async () => {
     const response = await fetch(SUPABASE_URL + '/rest/v1/profiles?id=eq.' + encodeURIComponent(session.user.id), {
       method: 'PATCH',
       headers: headers({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
-      body: JSON.stringify({ birthday: birthdayInput.value, birthday_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Manila' })
+      body: JSON.stringify({ birthday: birthdayInput.value, birthday_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Manila', birthday_greeting_enabled: true })
     });
     if (!response.ok) throw new Error('Could not save birthday. Try again.');
-    saveBirthday.textContent = 'Saved';
+    saveBirthday.textContent = await scheduleBirthdayGreeting(birthdayInput.value);
   } catch (error) { saveBirthday.textContent = error.message; }
   finally {
     saveBirthday.disabled = false;
-    setTimeout(() => { saveBirthday.textContent = 'Save birthday'; }, 1800);
+    setTimeout(() => { saveBirthday.textContent = 'Save birthday'; }, 5000);
   }
 });
 document.getElementById('sign-out').addEventListener('click', async () => {
