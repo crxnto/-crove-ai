@@ -1,4 +1,4 @@
-name: Build CROVE AI Android APK
+name: Build CEMEL AI Android APK
 
 on:
   workflow_dispatch:
@@ -26,7 +26,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
-      - name: Generate CROVE AI icons
+      - name: Generate CEMEL AI icons
         run: node scripts/generate-icons.mjs
       - name: Build web app
         run: npm run build
@@ -38,7 +38,7 @@ jobs:
         run: node scripts/enable-r8.mjs
       - name: Sync Capacitor
         run: npx cap sync android
-      - name: Install CROVE launcher icon into Android resources
+      - name: Install CEMEL launcher icon into Android resources
         run: node scripts/install-android-launcher-icon.mjs
       - name: Set up Java 21
         uses: actions/setup-java@v4
@@ -53,7 +53,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: crove-ai-android-debug
+          name: cemel-ai-android-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
