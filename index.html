@@ -31,7 +31,25 @@
       <section class="messages" id="messages" aria-live="polite"></section>
     </main>
     <footer class="composer-wrap">
-      <form class="composer" id="form"><textarea id="input" rows="1" maxlength="4000" placeholder="Message CEMEL AI..." aria-label="Message CEMEL AI"></textarea><button class="send" id="send" aria-label="Send">↑</button></form>
+      <div id="image-preview" class="image-preview hidden">
+        <img id="preview-image" alt="Image ready to send">
+        <button id="remove-image" class="remove-image" type="button" aria-label="Remove image">×</button>
+      </div>
+      <div class="composer-area">
+        <div class="attach-wrap">
+          <button class="attach" id="attach" type="button" aria-label="Add image" aria-expanded="false">＋</button>
+          <div class="attach-menu hidden" id="attach-menu">
+            <button type="button" id="pick-gallery"><span>▧</span> Choose from gallery</button>
+            <button type="button" id="take-photo"><span>◎</span> Take a photo</button>
+          </div>
+        </div>
+        <form class="composer" id="form">
+          <textarea id="input" rows="1" maxlength="4000" placeholder="Message CEMEL AI..." aria-label="Message CEMEL AI"></textarea>
+          <button class="send" id="send" type="submit" aria-label="Send" disabled>↑</button>
+        </form>
+      </div>
+      <input id="gallery-input" class="file-input" type="file" accept="image/*">
+      <input id="camera-input" class="file-input" type="file" accept="image/*" capture="environment">
       <p class="foot">CEMEL AI may make mistakes. Verify important information.<br>Created and developed by CT — CEMEL Team.</p>
     </footer>
   </div>
