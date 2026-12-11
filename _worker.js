@@ -1,4 +1,4 @@
-const API_ORIGIN = "https://crove-ai.cresantolasam13.workers.dev";
+const API_ORIGIN = "https://cemel-ai.cresantolasam13.workers.dev";
 
 export default {
   async fetch(request, env) {
