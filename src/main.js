@@ -1,4 +1,6 @@
-const API_ENDPOINT = window.Capacitor?.isNativePlatform?.()
+const IS_NATIVE_APP = Boolean(window.Capacitor?.isNativePlatform?.());
+const WEBSITE_FALLBACK = 'IM DISTOYD TRY MY APP VERSION';
+const API_ENDPOINT = IS_NATIVE_APP
   ? 'https://cemel-ai.cresantolasam13.workers.dev/api/chat'
   : '/api/chat';
 
@@ -175,6 +177,19 @@ function clearImage() {
 async function ask(value) {
   const prompt = (value || '').trim();
   if ((!prompt && !selectedImage) || busy) return;
+
+  // The browser website is temporarily a simple app-promotion fallback.
+  // Keep the full AI experience available in the native Android app.
+  if (!IS_NATIVE_APP) {
+    welcome.classList.add('hidden');
+    addMessage('user', prompt, selectedImage?.dataUrl || null);
+    input.value = '';
+    input.style.height = 'auto';
+    clearImage();
+    addMessage('assistant', WEBSITE_FALLBACK);
+    updateSendState();
+    return;
+  }
   const image = selectedImage;
   const messageText = prompt || 'Please analyze this image and tell me what you can see.';
   welcome.classList.add('hidden');
