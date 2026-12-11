@@ -1,5 +1,5 @@
 const API_ENDPOINT = window.Capacitor?.isNativePlatform?.()
-  ? 'https://crove-ai.cresantolasam13.workers.dev/api/chat'
+  ? 'https://cemel-ai.cresantolasam13.workers.dev/api/chat'
   : '/api/chat';
 
 const form = document.getElementById('form');
