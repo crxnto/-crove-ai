@@ -236,4 +236,4 @@ document.addEventListener('click', event => {
 });
 document.querySelectorAll('[data-p]').forEach(button => button.addEventListener('click', () => ask(button.dataset.p)));
 
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', async () => { try { const registration = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }); registration.update().catch(() => {}); } catch {} });
