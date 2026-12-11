@@ -16,7 +16,7 @@ function addMessage(role, text) {
   element.className = 'msg ' + role;
   const label = document.createElement('div');
   label.className = 'label';
-  label.textContent = role === 'user' ? 'YOU' : 'CROVE AI';
+  label.textContent = role === 'user' ? 'YOU' : 'CEMEL AI';
   const body = document.createElement('div');
   body.className = role === 'assistant' ? 'assistant-body' : '';
   body.textContent = text;
