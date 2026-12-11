@@ -14,7 +14,7 @@
 </head>
 <body>
   <div class="app">
-    <header class="top"><div class="brand"><img src="/icons/cemel-mark.svg" alt="" class="brand-icon"><span>CEMEL <b>AI</b></span></div><div class="pill"><i></i>YOUR AI ASSISTANT</div></header>
+    <header class="top"><div class="brand"><img src="/icons/cemel-mark.svg" alt="" class="brand-icon"><span>CEMEL <b>AI</b></span></div><div class="top-actions"><div class="pill"><i></i>YOUR AI ASSISTANT</div><button id="account-button" class="account-button" type="button">Account</button></div></header>
     <main class="chat">
       <section class="welcome" id="welcome">
         <div class="orb"><img src="/icons/cemel-mark.svg" alt="CEMEL AI icon"></div>
@@ -31,28 +31,25 @@
       <section class="messages" id="messages" aria-live="polite"></section>
     </main>
     <footer class="composer-wrap">
-      <div id="image-preview" class="image-preview hidden">
-        <img id="preview-image" alt="Image ready to send">
-        <button id="remove-image" class="remove-image" type="button" aria-label="Remove image">×</button>
-      </div>
+      <div id="image-preview" class="image-preview hidden"><img id="preview-image" alt="Image ready to send"><button id="remove-image" class="remove-image" type="button" aria-label="Remove image">×</button></div>
       <div class="composer-area">
-        <div class="attach-wrap">
-          <button class="attach" id="attach" type="button" aria-label="Add image" aria-expanded="false">＋</button>
-          <div class="attach-menu hidden" id="attach-menu">
-            <button type="button" id="pick-gallery"><span>▧</span> Choose from gallery</button>
-            <button type="button" id="take-photo"><span>◎</span> Take a photo</button>
-          </div>
-        </div>
-        <form class="composer" id="form">
-          <textarea id="input" rows="1" maxlength="4000" placeholder="Message CEMEL AI..." aria-label="Message CEMEL AI"></textarea>
-          <button class="send" id="send" type="submit" aria-label="Send" disabled>↑</button>
-        </form>
+        <button id="image-mode" class="image-mode" type="button">Create image</button>
+        <div class="attach-wrap"><button class="attach" id="attach" type="button" aria-label="Add image" aria-expanded="false">＋</button><div class="attach-menu hidden" id="attach-menu"><button type="button" id="pick-gallery"><span>▧</span> Choose from gallery</button><button type="button" id="take-photo"><span>◎</span> Take a photo</button></div></div>
+        <form class="composer" id="form"><textarea id="input" rows="1" maxlength="4000" placeholder="Message CEMEL AI..." aria-label="Message CEMEL AI"></textarea><button class="send" id="send" type="submit" aria-label="Send" disabled>↑</button></form>
       </div>
       <input id="gallery-input" class="file-input" type="file" accept="image/*">
       <input id="camera-input" class="file-input" type="file" accept="image/*" capture="environment">
-      <p class="foot">CEMEL AI may make mistakes. Verify important information.<br>Created and developed by CT — CEMEL Team.</p>
+      <p class="foot"><span id="usage-status">40 chats / 5 images per 24 hours</span><br>CEMEL AI may make mistakes. Verify important information.<br>Created and developed by CT — CEMEL Team.</p>
     </footer>
   </div>
+  <section id="auth-gate" class="auth-gate">
+    <div class="auth-card"><div class="auth-logo"><img src="/icons/cemel-mark.svg" alt=""></div><div class="eyebrow">CEMEL AI ACCOUNT</div><h1 id="auth-title">Welcome back</h1><p class="auth-description">Sign in to use CEMEL AI and keep your account usage protected.</p>
+      <form id="auth-form"><label for="auth-email">Email address</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required><label for="auth-password">Password</label><input id="auth-password" type="password" minlength="6" autocomplete="current-password" placeholder="At least 6 characters" required><button id="auth-submit" class="auth-submit" type="submit">Sign in</button></form>
+      <button id="auth-switch" class="auth-switch" type="button">New to CEMEL AI? Create account</button><p id="auth-status" class="auth-status" role="status"></p><p class="auth-note">Your account is protected by CEMEL AI's server-side usage limits.</p>
+    </div>
+  </section>
+  <section id="account-panel" class="account-panel hidden"><div class="account-card"><div class="account-head"><strong>Your account</strong><button id="sign-out" type="button">Sign out</button></div><p id="account-email" class="account-email"></p><label for="birthday-input">Birthday</label><input id="birthday-input" type="date"><button id="save-birthday" class="auth-submit" type="button">Save birthday</button><p class="account-note">Birthday greeting notifications will be enabled in a future app update.</p></div></section>
+  <script type="module" src="/src/account.js"></script>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
