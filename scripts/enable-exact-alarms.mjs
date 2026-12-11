@@ -4,9 +4,9 @@ const manifestPath = 'android/app/src/main/AndroidManifest.xml';
 let manifest = readFileSync(manifestPath, 'utf8');
 const permission = '    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />';
 if (!manifest.includes('android.permission.SCHEDULE_EXACT_ALARM')) {
-  const opening = manifest.match(/<manifest\\b[^>]*>/);
-  if (!opening) throw new Error('Android manifest opening tag not found.');
-  manifest = manifest.replace(opening[0], opening[0] + '\\n' + permission);
+  const openingEnd = manifest.indexOf('>');
+  if (openingEnd < 0) throw new Error('Android manifest opening tag not found.');
+  manifest = manifest.slice(0, openingEnd + 1) + '\n' + permission + manifest.slice(openingEnd + 1);
   writeFileSync(manifestPath, manifest);
 }
 console.log('Exact alarm permission is present for annual birthday reminders.');
