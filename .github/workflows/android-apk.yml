@@ -10,6 +10,7 @@ on:
       - 'assets/**'
       - 'scripts/**'
       - 'index.html'
+      - '_worker.js'
       - 'package.json'
       - 'capacitor.config.ts'
       - '.github/workflows/android-apk.yml'
