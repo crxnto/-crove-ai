@@ -4,7 +4,6 @@ const SUPABASE_KEY = 'sb_publishable_Md9HhCZa7YpOuPIBZtucYw_Muw2j4g9';
 const SESSION_KEY = 'cemel.auth.session.v1';
 const nativeApp = Boolean(window.Capacitor?.isNativePlatform?.());
 let session = null;
-let imageMode = false;
 
 const gate = document.getElementById('auth-gate');
 const authForm = document.getElementById('auth-form');
@@ -14,8 +13,8 @@ const authStatus = document.getElementById('auth-status');
 const authTitle = document.getElementById('auth-title');
 const authSubmit = document.getElementById('auth-submit');
 const authSwitch = document.getElementById('auth-switch');
-const accountPanel = document.getElementById('account-panel');
 const accountEmail = document.getElementById('account-email');
+const accountDisplayName = document.getElementById('account-display-name');
 const birthdayInput = document.getElementById('birthday-input');
 const saveBirthday = document.getElementById('save-birthday');
 let authMode = 'signin';
@@ -72,6 +71,12 @@ async function loadProfile() {
     birthdayInput.value = rows[0]?.birthday || '';
   }
 }
+function updateAccountUI() {
+  const user = session?.user;
+  accountEmail.textContent = user?.email || '';
+  const display = user?.user_metadata?.display_name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'CEMEL member';
+  accountDisplayName.textContent = display;
+}
 function setMode(mode) {
   authMode = mode;
   const signup = mode === 'signup';
@@ -84,7 +89,7 @@ async function signedIn(next) {
   persist(next);
   if (!await verify()) throw new Error('Could not verify your session. Please sign in again.');
   hideAuth();
-  accountEmail.textContent = session.user?.email || '';
+  updateAccountUI();
   await loadProfile();
   document.getElementById('send').disabled = false;
 }
@@ -101,9 +106,8 @@ authForm.addEventListener('submit', async event => {
   try {
     if (authMode === 'signup') {
       const result = await authRequest('signup', { method: 'POST', body: JSON.stringify({ email, password }) });
-      if (!result.access_token) {
-        authStatus.textContent = 'Account created. Check your email to confirm it, then sign in here.';
-      } else await signedIn(result);
+      if (!result.access_token) authStatus.textContent = 'Account created. Check your email to confirm it, then sign in here.';
+      else await signedIn(result);
     } else {
       const result = await authRequest('token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password }) });
       await signedIn(result);
@@ -113,13 +117,6 @@ authForm.addEventListener('submit', async event => {
 });
 authSwitch.addEventListener('click', () => { setMode(authMode === 'signin' ? 'signup' : 'signin'); authStatus.textContent = ''; });
 
-document.getElementById('account-button').addEventListener('click', () => {
-  accountPanel.classList.toggle('hidden');
-  if (!accountPanel.classList.contains('hidden')) loadProfile().catch(() => {});
-});
-document.addEventListener('click', event => {
-  if (!accountPanel.contains(event.target) && !document.getElementById('account-button').contains(event.target)) accountPanel.classList.add('hidden');
-});
 async function scheduleBirthdayGreeting(dateValue) {
   if (!nativeApp) return 'Birthday saved. Notifications are available in the Android app.';
   const permission = await LocalNotifications.checkPermissions();
@@ -132,9 +129,7 @@ async function scheduleBirthdayGreeting(dateValue) {
   let exactAlarm = { exact_alarm: 'granted' };
   if (window.Capacitor.getPlatform() === 'android') {
     exactAlarm = await LocalNotifications.checkExactNotificationSetting();
-    if (exactAlarm.exact_alarm !== 'granted') {
-      exactAlarm = await LocalNotifications.changeExactNotificationSetting();
-    }
+    if (exactAlarm.exact_alarm !== 'granted') exactAlarm = await LocalNotifications.changeExactNotificationSetting();
   }
   await LocalNotifications.cancel({ notifications: [{ id: 13013 }] });
   await LocalNotifications.schedule({
@@ -148,7 +143,7 @@ async function scheduleBirthdayGreeting(dateValue) {
   });
   return exactAlarm.exact_alarm === 'granted'
     ? 'Birthday saved. Your yearly 9:00 AM reminder is scheduled.'
-    : 'Birthday saved. Reminder is scheduled, but Android may delay it until exact-alarm access is allowed.';
+    : 'Birthday saved. Android may delay the reminder until exact-alarm access is allowed.';
 }
 saveBirthday.addEventListener('click', async () => {
   if (!session || !birthdayInput.value) { saveBirthday.textContent = 'Choose your birthday'; return; }
@@ -173,17 +168,8 @@ document.getElementById('sign-out').addEventListener('click', async () => {
   location.reload();
 });
 
-const imageModeButton = document.getElementById('image-mode');
-imageModeButton.addEventListener('click', () => {
-  imageMode = !imageMode;
-  imageModeButton.classList.toggle('active', imageMode);
-  imageModeButton.textContent = imageMode ? 'Image mode ON' : 'Create image';
-  document.getElementById('input').placeholder = imageMode ? 'Describe the image you want...' : 'Message CEMEL AI...';
-});
-
 window.CEMEL = {
   get session() { return session; },
-  get imageMode() { return imageMode; },
   showAuth,
   authHeaders: headers,
   async generateImage(prompt) {
@@ -198,8 +184,7 @@ window.CEMEL = {
       if (data.reset_at) message += '\nAvailable again: ' + new Date(data.reset_at).toLocaleString();
       throw new Error(message);
     }
-    const usage = data.usage;
-    document.getElementById('usage-status').textContent = 'Images: ' + usage.used + '/' + usage.quota + ' used';
+    if (data.usage) document.getElementById('usage-status').textContent = 'Images: ' + data.usage.used + '/' + data.usage.quota + ' used';
     return data.image;
   }
 };
@@ -208,9 +193,8 @@ window.CEMEL = {
   try { const saved = localStorage.getItem(SESSION_KEY); session = saved ? JSON.parse(saved) : null; } catch { session = null; }
   if (await verify()) {
     hideAuth();
-    accountEmail.textContent = session.user?.email || '';
+    updateAccountUI();
     await loadProfile().catch(() => {});
-  } else if (nativeApp) showAuth();
-  else gate.classList.add('hidden');
+  } else showAuth();
   setMode('signin');
 })();
