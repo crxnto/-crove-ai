@@ -31,6 +31,13 @@ jobs:
         run: node scripts/generate-icons.mjs
       - name: Build web app
         run: npm run build
+      - name: Upload web build for Pages deployment
+        uses: actions/upload-artifact@v4
+        with:
+          name: cemelai-web-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 2
       - name: Add Android platform
         run: npx cap add android
       - name: Add exact-alarm permission for birthday reminders
