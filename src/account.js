@@ -91,6 +91,7 @@ async function signedIn(next) {
   hideAuth();
   updateAccountUI();
   await loadProfile();
+  window.dispatchEvent(new CustomEvent('cemel:authenticated', { detail: { userId: session.user.id } }));
   document.getElementById('send').disabled = false;
 }
 authForm.addEventListener('submit', async event => {
@@ -168,7 +169,10 @@ document.getElementById('sign-out').addEventListener('click', async () => {
   location.reload();
 });
 
+let resolveAuthReady;
+const authReady = new Promise(resolve => { resolveAuthReady = resolve; });
 window.CEMEL = {
+  ready: authReady,
   get session() { return session; },
   showAuth,
   authHeaders: headers,
@@ -195,6 +199,8 @@ window.CEMEL = {
     hideAuth();
     updateAccountUI();
     await loadProfile().catch(() => {});
+    window.dispatchEvent(new CustomEvent('cemel:authenticated', { detail: { userId: session.user.id } }));
   } else showAuth();
   setMode('signin');
+  resolveAuthReady(session);
 })();
