@@ -132,8 +132,17 @@ function renderHistory() {
   });
 }
 function showView(name) {
-  document.querySelectorAll('.view').forEach(view => view.classList.toggle('active', view.id === 'view-' + name));
-  document.querySelectorAll('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.view === name));
+  document.querySelectorAll('.view').forEach(view => {
+    const active = view.id === 'view-' + name;
+    view.classList.toggle('active', active);
+    view.classList.toggle('hidden', !active);
+    view.setAttribute('aria-hidden', String(!active));
+  });
+  document.querySelectorAll('.nav-item').forEach(button => {
+    const active = button.dataset.view === name;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-current', active ? 'page' : 'false');
+  });
   if (name === 'history') renderHistory();
 }
 function createNewChat() {
