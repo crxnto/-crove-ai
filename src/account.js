@@ -188,7 +188,7 @@ window.CEMEL = {
       if (data.reset_at) message += '\nAvailable again: ' + new Date(data.reset_at).toLocaleString();
       throw new Error(message);
     }
-    if (data.usage) document.getElementById('usage-status').textContent = 'Images: ' + data.usage.used + '/' + data.usage.quota + ' used';
+    if (data.usage) document.getElementById('usage-status').textContent = data.usage.quota >= 2147483647 ? 'Admin access · Unlimited image generations' : 'Images: ' + data.usage.used + '/' + data.usage.quota + ' used';
     return data.image;
   }
 };
