@@ -1,6 +1,7 @@
 const IS_NATIVE_APP = Boolean(window.Capacitor?.isNativePlatform?.());
 const API_ENDPOINT = IS_NATIVE_APP ? 'https://cemel-ai.cresantolasam13.workers.dev/api/chat' : '/api/chat';
 const HISTORY_KEY = 'cemel.chat.history.v1';
+let activeHistoryKey = HISTORY_KEY;
 const MODEL_KEY = 'cemel.chat.default-model.v1';
 const ENTER_KEY = 'cemel.chat.enter-send.v1';
 
@@ -34,12 +35,12 @@ const SKILLS = {
 
 function safeReadHistory() {
   try {
-    const value = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    const value = JSON.parse(localStorage.getItem(activeHistoryKey) || '[]');
     return Array.isArray(value) ? value.filter(item => item && Array.isArray(item.messages)) : [];
   } catch { return []; }
 }
 function persistConversations() {
-  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(conversations.slice(0, 100))); } catch {}
+  try { localStorage.setItem(activeHistoryKey, JSON.stringify(conversations.slice(0, 100))); } catch {}
   renderSidebarHistory();
   renderHistory();
 }
@@ -457,11 +458,20 @@ document.querySelectorAll('[data-skill]').forEach(button => button.addEventListe
 }));
 document.getElementById('account-button').addEventListener('click', () => showView('account'));
 
-conversations = safeReadHistory().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 const savedModel = localStorage.getItem(MODEL_KEY) || 'cemel';
 modelSelect.value = savedModel;
 document.getElementById('default-model').value = savedModel;
 document.getElementById('enter-to-send').checked = localStorage.getItem(ENTER_KEY) !== 'false';
+
+function loadAccountHistory(userId) {
+  if (!userId) return;
+  activeHistoryKey = HISTORY_KEY + '.' + userId;
+  conversations = safeReadHistory().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  renderSidebarHistory();
+  renderHistory();
+}
+window.addEventListener('cemel:authenticated', event => loadAccountHistory(event.detail?.userId));
+window.CEMEL?.ready?.then(session => loadAccountHistory(session?.user?.id));
 renderSidebarHistory();
 renderHistory();
 
