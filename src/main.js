@@ -1,8 +1,8 @@
 const IS_NATIVE_APP = Boolean(window.Capacitor?.isNativePlatform?.());
-const WEBSITE_FALLBACK = 'IM DISTOYD TRY MY APP VERSION';
-const API_ENDPOINT = IS_NATIVE_APP
-  ? 'https://cemel-ai.cresantolasam13.workers.dev/api/chat'
-  : '/api/chat';
+const API_ENDPOINT = IS_NATIVE_APP ? 'https://cemel-ai.cresantolasam13.workers.dev/api/chat' : '/api/chat';
+const HISTORY_KEY = 'cemel.chat.history.v1';
+const MODEL_KEY = 'cemel.chat.default-model.v1';
+const ENTER_KEY = 'cemel.chat.enter-send.v1';
 
 const form = document.getElementById('form');
 const input = document.getElementById('input');
@@ -16,10 +16,155 @@ const cameraInput = document.getElementById('camera-input');
 const imagePreview = document.getElementById('image-preview');
 const previewImage = document.getElementById('preview-image');
 const removeImage = document.getElementById('remove-image');
+const modelSelect = document.getElementById('model-select');
 let history = [];
+let conversations = [];
+let currentConversationId = null;
 let busy = false;
 let selectedImage = null;
 
+const SKILLS = {
+  coding: 'Act as my senior code assistant. Help me plan, write, review, and debug clean, maintainable code. Explain important changes clearly.',
+  research: 'Act as my research assistant. Break the topic into clear questions, compare evidence, identify uncertainty, and cite sources when current research is needed.',
+  writing: 'Act as my writing studio. Help me draft, rewrite, edit, and polish the text while preserving my intended meaning and voice.',
+  study: 'Act as my study partner. Teach me step by step, use simple explanations and examples, then check my understanding with a short practice question.',
+  creative: 'Act as my creative partner. Generate original ideas, explore different directions, and explain the strongest concepts.',
+  image: 'I want you to create an image. Ask for the essential visual details only if my prompt is incomplete. When ready, use image generation.'
+};
+
+function safeReadHistory() {
+  try {
+    const value = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    return Array.isArray(value) ? value.filter(item => item && Array.isArray(item.messages)) : [];
+  } catch { return []; }
+}
+function persistConversations() {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(conversations.slice(0, 100))); } catch {}
+  renderSidebarHistory();
+  renderHistory();
+}
+function makeId() {
+  return window.crypto?.randomUUID?.() || ('chat-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8));
+}
+function getTitle(items) {
+  const first = items.find(item => item.role === 'user')?.content || 'New conversation';
+  return first.replace(/^\/GENERATE OF IMAGE\s*/i, '').trim().slice(0, 54) || 'New conversation';
+}
+function saveCurrentConversation() {
+  if (!history.length) return;
+  const id = currentConversationId || makeId();
+  currentConversationId = id;
+  const existing = conversations.findIndex(item => item.id === id);
+  const item = { id, title: getTitle(history), updatedAt: Date.now(), model: modelSelect.value, messages: history.slice(-60) };
+  if (existing >= 0) conversations.splice(existing, 1);
+  conversations.unshift(item);
+  conversations = conversations.slice(0, 100);
+  document.getElementById('chat-title').textContent = item.title;
+  persistConversations();
+}
+function renderSidebarHistory() {
+  const container = document.getElementById('sidebar-history');
+  const recent = conversations.slice(0, 7);
+  container.replaceChildren();
+  if (!recent.length) {
+    const empty = document.createElement('p');
+    empty.className = 'empty-recent';
+    empty.textContent = 'Your conversations will appear here.';
+    container.append(empty);
+    return;
+  }
+  recent.forEach(item => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'recent-chat';
+    button.textContent = item.title || 'Untitled chat';
+    button.title = item.title || 'Untitled chat';
+    button.addEventListener('click', () => loadConversation(item.id));
+    container.append(button);
+  });
+}
+function formatDate(value) {
+  try { return new Date(value).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  catch { return ''; }
+}
+function renderHistory() {
+  const container = document.getElementById('history-list');
+  if (!container) return;
+  const query = (document.getElementById('history-search')?.value || '').trim().toLowerCase();
+  const filtered = conversations.filter(item => (item.title + ' ' + item.messages.map(m => m.content).join(' ')).toLowerCase().includes(query));
+  document.getElementById('history-count').textContent = filtered.length + (filtered.length === 1 ? ' conversation' : ' conversations');
+  container.replaceChildren();
+  if (!filtered.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent = conversations.length ? 'No conversations match your search.' : 'No saved chats yet. Start a conversation and it will appear here.';
+    container.append(empty);
+    return;
+  }
+  filtered.forEach(item => {
+    const card = document.createElement('article');
+    card.className = 'history-card';
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'history-open';
+    const title = document.createElement('strong');
+    title.textContent = item.title || 'Untitled chat';
+    const preview = document.createElement('small');
+    preview.textContent = item.messages.at(-1)?.content?.slice(0, 110) || 'Conversation';
+    open.append(title, preview);
+    open.addEventListener('click', () => loadConversation(item.id));
+    const date = document.createElement('span');
+    date.className = 'history-date';
+    date.textContent = formatDate(item.updatedAt);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'history-delete';
+    remove.textContent = 'Delete';
+    remove.setAttribute('aria-label', 'Delete ' + (item.title || 'conversation'));
+    remove.addEventListener('click', () => {
+      conversations = conversations.filter(chat => chat.id !== item.id);
+      if (currentConversationId === item.id) createNewChat();
+      persistConversations();
+    });
+    card.append(open, date, remove);
+    container.append(card);
+  });
+}
+function showView(name) {
+  document.querySelectorAll('.view').forEach(view => view.classList.toggle('active', view.id === 'view-' + name));
+  document.querySelectorAll('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.view === name));
+  if (name === 'history') renderHistory();
+}
+function createNewChat() {
+  currentConversationId = null;
+  history = [];
+  messages.replaceChildren();
+  welcome.classList.remove('hidden');
+  document.getElementById('chat-title').textContent = 'New conversation';
+  modelSelect.value = localStorage.getItem(MODEL_KEY) || 'cemel';
+  input.value = '';
+  input.style.height = 'auto';
+  clearImage();
+  showView('chat');
+  updateSendState();
+  input.focus();
+}
+function loadConversation(id) {
+  const item = conversations.find(chat => chat.id === id);
+  if (!item) return;
+  currentConversationId = item.id;
+  history = item.messages.map(message => ({ role: message.role, content: message.content }));
+  modelSelect.value = item.model || localStorage.getItem(MODEL_KEY) || 'cemel';
+  messages.replaceChildren();
+  welcome.classList.add('hidden');
+  document.getElementById('chat-title').textContent = item.title || 'Conversation';
+  history.forEach(message => {
+    const body = addMessage(message.role, message.content);
+    if (message.role === 'assistant') renderAssistantReply(body, message.content);
+  });
+  showView('chat');
+  updateSendState();
+}
 function addMessage(role, text, imageUrl = null) {
   const element = document.createElement('div');
   element.className = 'msg ' + role;
@@ -32,7 +177,7 @@ function addMessage(role, text, imageUrl = null) {
     const image = document.createElement('img');
     image.className = 'message-image';
     image.src = imageUrl;
-    image.alt = 'Uploaded image';
+    image.alt = 'Image attached';
     body.append(image);
   }
   if (text) {
@@ -45,12 +190,10 @@ function addMessage(role, text, imageUrl = null) {
   element.scrollIntoView({ behavior: 'smooth', block: 'end' });
   return body;
 }
-
 async function copyCode(code, button) {
   try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(code);
-    } else {
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(code);
+    else {
       const temporary = document.createElement('textarea');
       temporary.value = code;
       temporary.setAttribute('readonly', '');
@@ -64,15 +207,9 @@ async function copyCode(code, button) {
     }
     button.textContent = 'Copied!';
     button.classList.add('copied');
-  } catch {
-    button.textContent = 'Copy failed';
-  }
-  window.setTimeout(() => {
-    button.textContent = 'Copy';
-    button.classList.remove('copied');
-  }, 1600);
+  } catch { button.textContent = 'Copy failed'; }
+  window.setTimeout(() => { button.textContent = 'Copy'; button.classList.remove('copied'); }, 1600);
 }
-
 function renderAssistantReply(container, content) {
   const codePattern = /```([^\r\n`]*)\r?\n([\s\S]*?)```/g;
   container.replaceChildren();
@@ -100,7 +237,6 @@ function renderAssistantReply(container, content) {
     copyButton.className = 'code-copy';
     copyButton.type = 'button';
     copyButton.textContent = 'Copy';
-    copyButton.setAttribute('aria-label', 'Copy code');
     copyButton.addEventListener('click', () => copyCode(code, copyButton));
     toolbar.append(languageLabel, copyButton);
     const pre = document.createElement('pre');
@@ -114,21 +250,17 @@ function renderAssistantReply(container, content) {
   addText(content.slice(cursor));
   if (!container.childNodes.length) addText(content);
 }
-
 function updateSendState() {
   send.disabled = busy || (!input.value.trim() && !selectedImage);
 }
-
 function closeAttachMenu() {
   attachMenu.classList.add('hidden');
   attachButton.setAttribute('aria-expanded', 'false');
 }
-
 function openImagePicker(which) {
   closeAttachMenu();
   (which === 'camera' ? cameraInput : galleryInput).click();
 }
-
 function compressImage(file) {
   return new Promise((resolve, reject) => {
     if (!file.type.startsWith('image/')) return reject(new Error('Please choose an image file.'));
@@ -151,7 +283,6 @@ function compressImage(file) {
     reader.readAsDataURL(file);
   });
 }
-
 async function chooseImage(file) {
   if (!file) return;
   try {
@@ -160,11 +291,8 @@ async function chooseImage(file) {
     previewImage.src = dataUrl;
     imagePreview.classList.remove('hidden');
     updateSendState();
-  } catch (error) {
-    alert(error.message || 'Unable to use that image.');
-  }
+  } catch (error) { alert(error.message || 'Unable to use that image.'); }
 }
-
 function clearImage() {
   selectedImage = null;
   galleryInput.value = '';
@@ -173,64 +301,71 @@ function clearImage() {
   imagePreview.classList.add('hidden');
   updateSendState();
 }
-
+function imageCommand(text) {
+  const pattern = /^\s*\/(?:generate\s+of\s+image|generate\s+image|image)\b\s*[:,\-]?\s*/i;
+  if (pattern.test(text)) return { matched: true, prompt: text.replace(pattern, '').trim() };
+  if (/\b(?:generate|create|make|draw)\s+(?:me\s+)?(?:an?\s+)?image\b/i.test(text)) return { matched: true, prompt: text.trim() };
+  return { matched: false, prompt: text };
+}
+async function generateFromPrompt(prompt, originalText) {
+  if (!prompt) {
+    addMessage('assistant', 'Describe the image you want, then send it again using /GENERATE OF IMAGE followed by your prompt.');
+    return;
+  }
+  welcome.classList.add('hidden');
+  history.push({ role: 'user', content: originalText });
+  addMessage('user', originalText);
+  saveCurrentConversation();
+  busy = true;
+  updateSendState();
+  const reply = addMessage('assistant', 'Creating your image...');
+  try {
+    const generated = await window.CEMEL.generateImage(prompt);
+    reply.replaceChildren();
+    const imageElement = document.createElement('img');
+    imageElement.className = 'message-image generated-image';
+    imageElement.src = generated;
+    imageElement.alt = 'Image generated by CEMEL AI';
+    const saveButton = document.createElement('button');
+    saveButton.className = 'save-image';
+    saveButton.type = 'button';
+    saveButton.textContent = 'Save image';
+    saveButton.addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.href = generated;
+      link.download = 'cemel-ai-image-' + Date.now() + '.jpg';
+      link.click();
+    });
+    reply.append(imageElement, saveButton);
+    history.push({ role: 'assistant', content: 'Image generated successfully.' });
+    saveCurrentConversation();
+  } catch (error) {
+    reply.className = 'error';
+    reply.textContent = error.message || 'Image generation failed. Please try again.';
+    history.pop();
+    saveCurrentConversation();
+  } finally {
+    busy = false;
+    updateSendState();
+    input.focus();
+  }
+}
 async function ask(value) {
   const prompt = (value || '').trim();
   if ((!prompt && !selectedImage) || busy) return;
-
-  // The browser website is temporarily a simple app-promotion fallback.
-  // Keep the full AI experience available in the native Android app.
-  if (!IS_NATIVE_APP) {
-    welcome.classList.add('hidden');
-    addMessage('user', prompt, selectedImage?.dataUrl || null);
+  const imageIntent = imageCommand(prompt);
+  if (imageIntent.matched && !selectedImage) {
     input.value = '';
     input.style.height = 'auto';
-    clearImage();
-    addMessage('assistant', WEBSITE_FALLBACK);
-    updateSendState();
+    await generateFromPrompt(imageIntent.prompt, prompt);
     return;
   }
   const image = selectedImage;
   const messageText = prompt || 'Please analyze this image and tell me what you can see.';
-  if (window.CEMEL?.imageMode && !image) {
-    welcome.classList.add('hidden');
-    addMessage('user', prompt);
-    input.value = '';
-    input.style.height = 'auto';
-    busy = true;
-    updateSendState();
-    const reply = addMessage('assistant', 'Creating your image...');
-    try {
-      const generated = await window.CEMEL.generateImage(messageText);
-      reply.replaceChildren();
-      const imageElement = document.createElement('img');
-      imageElement.className = 'message-image generated-image';
-      imageElement.src = generated;
-      imageElement.alt = 'Image generated by CEMEL AI';
-      const saveButton = document.createElement('button');
-      saveButton.className = 'save-image';
-      saveButton.type = 'button';
-      saveButton.textContent = 'Save image';
-      saveButton.addEventListener('click', () => {
-        const link = document.createElement('a');
-        link.href = generated;
-        link.download = 'cemel-ai-image-' + Date.now() + '.jpg';
-        link.click();
-      });
-      reply.append(imageElement, saveButton);
-    } catch (error) {
-      reply.className = 'error';
-      reply.textContent = error.message || 'Image generation failed. Please try again.';
-    } finally {
-      busy = false;
-      updateSendState();
-      input.focus();
-    }
-    return;
-  }
   welcome.classList.add('hidden');
-  history.push({ role: 'user', content: messageText });
-  addMessage('user', prompt, image?.dataUrl || null);
+  history.push({ role: 'user', content: image ? messageText + ' [Image attached]' : messageText });
+  addMessage('user', messageText, image?.dataUrl || null);
+  saveCurrentConversation();
   input.value = '';
   input.style.height = 'auto';
   clearImage();
@@ -238,7 +373,7 @@ async function ask(value) {
   updateSendState();
   const reply = addMessage('assistant', 'Thinking...');
   try {
-    const payload = { messages: history };
+    const payload = { messages: history, model: modelSelect.value };
     if (image) payload.image = image.dataUrl;
     const response = await fetch(API_ENDPOINT, {
       method: 'POST',
@@ -254,10 +389,12 @@ async function ask(value) {
     if (data.usage) document.getElementById('usage-status').textContent = 'Chats: ' + data.usage.used + '/' + data.usage.quota + ' used';
     renderAssistantReply(reply, data.reply);
     history.push({ role: 'assistant', content: data.reply });
+    saveCurrentConversation();
   } catch (error) {
     reply.className = 'error';
     reply.textContent = (error.message || 'Something went wrong.') + ' Please try again.';
     history.pop();
+    saveCurrentConversation();
   } finally {
     busy = false;
     updateSendState();
@@ -272,7 +409,8 @@ input.addEventListener('input', () => {
   updateSendState();
 });
 input.addEventListener('keydown', event => {
-  if (event.key === 'Enter' && !event.shiftKey) {
+  const enterToSend = document.getElementById('enter-to-send')?.checked ?? (localStorage.getItem(ENTER_KEY) !== 'false');
+  if (event.key === 'Enter' && !event.shiftKey && enterToSend) {
     event.preventDefault();
     form.requestSubmit();
   }
@@ -291,5 +429,42 @@ document.addEventListener('click', event => {
   if (!attachMenu.contains(event.target) && !attachButton.contains(event.target)) closeAttachMenu();
 });
 document.querySelectorAll('[data-p]').forEach(button => button.addEventListener('click', () => ask(button.dataset.p)));
+document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => showView(button.dataset.view)));
+document.getElementById('new-chat').addEventListener('click', createNewChat);
+document.getElementById('history-search').addEventListener('input', renderHistory);
+document.getElementById('clear-history').addEventListener('click', () => {
+  if (!conversations.length) return;
+  if (!confirm('Delete all saved conversations from this device?')) return;
+  conversations = [];
+  createNewChat();
+  persistConversations();
+});
+document.getElementById('default-model').addEventListener('change', event => {
+  localStorage.setItem(MODEL_KEY, event.target.value);
+  modelSelect.value = event.target.value;
+});
+document.getElementById('enter-to-send').addEventListener('change', event => localStorage.setItem(ENTER_KEY, String(event.target.checked)));
+modelSelect.addEventListener('change', () => {
+  if (!currentConversationId) localStorage.setItem(MODEL_KEY, modelSelect.value);
+  else saveCurrentConversation();
+});
+document.querySelectorAll('[data-skill]').forEach(button => button.addEventListener('click', () => {
+  createNewChat();
+  input.value = SKILLS[button.dataset.skill] || '';
+  input.dispatchEvent(new Event('input'));
+  showView('chat');
+  input.focus();
+}));
+document.getElementById('account-button').addEventListener('click', () => showView('account'));
 
-if ('serviceWorker' in navigator) window.addEventListener('load', async () => { try { const registration = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }); registration.update().catch(() => {}); } catch {} });
+conversations = safeReadHistory().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+const savedModel = localStorage.getItem(MODEL_KEY) || 'cemel';
+modelSelect.value = savedModel;
+document.getElementById('default-model').value = savedModel;
+document.getElementById('enter-to-send').checked = localStorage.getItem(ENTER_KEY) !== 'false';
+renderSidebarHistory();
+renderHistory();
+
+if ('serviceWorker' in navigator) window.addEventListener('load', async () => {
+  try { const registration = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }); registration.update().catch(() => {}); } catch {}
+});
