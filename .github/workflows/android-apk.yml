@@ -31,6 +31,14 @@ jobs:
         run: node scripts/generate-icons.mjs
       - name: Build web app
         run: npm run build
+      - name: Deploy website to Cloudflare Pages when deployment secrets are configured
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name cemelai --branch main
       - name: Upload web build for Pages deployment
         uses: actions/upload-artifact@v4
         with:
