@@ -387,7 +387,7 @@ async function ask(value) {
       if (data.reset_at) message += '\nAvailable again: ' + new Date(data.reset_at).toLocaleString();
       throw new Error(message);
     }
-    if (data.usage) document.getElementById('usage-status').textContent = 'Chats: ' + data.usage.used + '/' + data.usage.quota + ' used';
+    if (data.usage) document.getElementById('usage-status').textContent = data.usage.quota >= 2147483647 ? 'Admin access · Unlimited usage' : 'Chats: ' + data.usage.used + '/' + data.usage.quota + ' used';
     renderAssistantReply(reply, data.reply);
     history.push({ role: 'assistant', content: data.reply });
     saveCurrentConversation();
