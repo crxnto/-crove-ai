@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#090d0c">
+  <meta name="theme-color" content="#070b09">
   <meta name="description" content="CEMEL AI — your AI, everyday. Created and developed by CT — CEMEL Team.">
   <meta name="application-name" content="CEMEL AI">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -14,41 +14,118 @@
 </head>
 <body>
   <div class="app">
-    <header class="top"><div class="brand"><img src="/icons/cemel-mark.svg" alt="" class="brand-icon"><span>CEMEL <b>AI</b></span></div><div class="top-actions"><div class="pill"><i></i>YOUR AI ASSISTANT</div><button id="account-button" class="account-button" type="button">Account</button></div></header>
-    <main class="chat">
-      <section class="welcome" id="welcome">
-        <div class="orb"><img src="/icons/cemel-mark.svg" alt="CEMEL AI icon"></div>
-        <div class="eyebrow">YOUR AI, EVERYDAY</div>
-        <h1>What can I help<br><em>you with?</em></h1>
-        <p class="sub">Ask anything. Explore ideas, solve problems, and build something new.</p>
-        <div class="suggestions">
-          <button class="suggestion" data-p="Help me plan a new project from idea to launch."><strong>Start a project</strong><span>Turn an idea into a plan</span></button>
-          <button class="suggestion" data-p="Explain a difficult topic in simple words."><strong>Learn something</strong><span>Make complex topics clear</span></button>
-          <button class="suggestion" data-p="Give me creative ideas for a mobile app."><strong>Explore ideas</strong><span>Brainstorm something new</span></button>
-          <button class="suggestion" data-p="Help me write and debug clean code."><strong>Build with code</strong><span>Plan, write, and debug</span></button>
-        </div>
-      </section>
-      <section class="messages" id="messages" aria-live="polite"></section>
-    </main>
-    <footer class="composer-wrap">
-      <div id="image-preview" class="image-preview hidden"><img id="preview-image" alt="Image ready to send"><button id="remove-image" class="remove-image" type="button" aria-label="Remove image">×</button></div>
-      <div class="composer-area">
-        <button id="image-mode" class="image-mode" type="button">Create image</button>
-        <div class="attach-wrap"><button class="attach" id="attach" type="button" aria-label="Add image" aria-expanded="false">＋</button><div class="attach-menu hidden" id="attach-menu"><button type="button" id="pick-gallery"><span>▧</span> Choose from gallery</button><button type="button" id="take-photo"><span>◎</span> Take a photo</button></div></div>
-        <form class="composer" id="form"><textarea id="input" rows="1" maxlength="4000" placeholder="Message CEMEL AI..." aria-label="Message CEMEL AI"></textarea><button class="send" id="send" type="submit" aria-label="Send" disabled>↑</button></form>
+    <header class="topbar">
+      <div class="brand"><img src="/icons/cemel-mark.svg" alt="" class="brand-icon"><span>CEMEL <b>AI</b></span></div>
+      <div class="topbar-right">
+        <div class="status-pill"><i></i><span>YOUR AI WORKSPACE</span></div>
+        <label class="model-picker"><span>MODEL</span><select id="model-select" aria-label="Choose AI model">
+          <option value="cemel">CEMEL-1 FLASH</option>
+          <option value="smart">Matalino</option>
+          <option value="smarter">Mas Matalino</option>
+          <option value="genius">Sobrang Talino</option>
+        </select></label>
+        <button id="account-button" class="top-account" type="button"><span class="account-avatar">C</span><span>Account</span></button>
       </div>
-      <input id="gallery-input" class="file-input" type="file" accept="image/*">
-      <input id="camera-input" class="file-input" type="file" accept="image/*" capture="environment">
-      <p class="foot"><span id="usage-status">40 chats / 5 images per 24 hours</span><br>CEMEL AI may make mistakes. Verify important information.<br>Created and developed by CT — CEMEL Team.</p>
-    </footer>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar" aria-label="Main navigation">
+        <button id="new-chat" class="new-chat" type="button"><span>＋</span> New chat</button>
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="chat" type="button"><span class="nav-icon">⌂</span> Chat</button>
+          <button class="nav-item" data-view="history" type="button"><span class="nav-icon">◷</span> Chat history</button>
+          <button class="nav-item" data-view="skills" type="button"><span class="nav-icon">✳</span> Skills</button>
+          <button class="nav-item" data-view="settings" type="button"><span class="nav-icon">⚙</span> Settings</button>
+          <button class="nav-item" data-view="account" type="button"><span class="nav-icon">◉</span> Account</button>
+        </nav>
+        <div class="sidebar-divider"></div>
+        <div class="nav-label recent-label">RECENT CHATS</div>
+        <div id="sidebar-history" class="sidebar-history"><p class="empty-recent">Your conversations will appear here.</p></div>
+        <div class="sidebar-footer"><img src="/icons/cemel-mark.svg" alt=""><div><strong>CEMEL AI</strong><small>Created by CT — CEMEL Team</small></div></div>
+      </aside>
+
+      <main class="main-stage">
+        <section id="view-chat" class="view active">
+          <div class="chat-heading"><div><div class="eyebrow">CEMEL AI WORKSPACE</div><h1 id="chat-title">New conversation</h1></div><span class="secure-tag">PRIVATE SESSION</span></div>
+          <div class="chat-scroll" id="chat-scroll">
+            <section class="welcome" id="welcome">
+              <div class="orb"><img src="/icons/cemel-mark.svg" alt="CEMEL AI"></div>
+              <div class="eyebrow">THINK. CREATE. BUILD.</div>
+              <h2>Your ideas,<br><em>made possible.</em></h2>
+              <p class="welcome-copy">A smarter space to learn, create, solve problems, and bring your next idea to life.</p>
+              <div class="suggestions">
+                <button class="suggestion" data-p="Help me plan a new project from idea to launch." type="button"><span class="suggestion-icon">↗</span><strong>Start a project</strong><small>Turn an idea into a clear plan</small></button>
+                <button class="suggestion" data-p="Explain a difficult topic in simple words, then give me examples." type="button"><span class="suggestion-icon">⌘</span><strong>Learn something</strong><small>Make complex topics easier</small></button>
+                <button class="suggestion" data-p="Give me original creative ideas for a mobile app." type="button"><span class="suggestion-icon">✳</span><strong>Explore ideas</strong><small>Brainstorm something new</small></button>
+                <button class="suggestion" data-p="Help me write, review, and debug clean code." type="button"><span class="suggestion-icon">{ }</span><strong>Build with code</strong><small>Write and debug with guidance</small></button>
+              </div>
+            </section>
+            <section class="messages" id="messages" aria-live="polite"></section>
+          </div>
+          <footer class="composer-wrap">
+            <div id="image-preview" class="image-preview hidden"><img id="preview-image" alt="Image ready to send"><button id="remove-image" class="remove-image" type="button" aria-label="Remove image">×</button></div>
+            <div class="composer-area">
+              <div class="attach-wrap"><button class="attach" id="attach" type="button" aria-label="Add image" aria-expanded="false">＋</button><div class="attach-menu hidden" id="attach-menu"><button type="button" id="pick-gallery"><span>▧</span> Choose from gallery</button><button type="button" id="take-photo"><span>◎</span> Take a photo</button></div></div>
+              <form class="composer" id="form"><textarea id="input" rows="1" maxlength="4000" placeholder="Message CEMEL AI..." aria-label="Message CEMEL AI"></textarea><button class="send" id="send" type="submit" aria-label="Send" disabled>↑</button></form>
+            </div>
+            <input id="gallery-input" class="file-input" type="file" accept="image/*">
+            <input id="camera-input" class="file-input" type="file" accept="image/*" capture="environment">
+            <p class="foot"><span id="usage-status">40 chats / 5 images per 24 hours</span><br>CEMEL AI may make mistakes. Verify important information. · Created by CT — CEMEL Team.</p>
+          </footer>
+        </section>
+
+        <section id="view-history" class="view hidden">
+          <div class="page-heading"><div class="eyebrow">YOUR CONVERSATIONS</div><h1>Chat history</h1><p>Pick up where you left off.</p></div>
+          <div class="history-toolbar"><input id="history-search" type="search" placeholder="Search your conversations..." aria-label="Search chat history"><span id="history-count">0 conversations</span></div>
+          <div id="history-list" class="history-list"></div>
+        </section>
+
+        <section id="view-skills" class="view hidden">
+          <div class="page-heading"><div class="eyebrow">CEMEL CAPABILITIES</div><h1>Skills</h1><p>Choose a skill to give your next conversation a clear direction.</p></div>
+          <div class="skills-grid">
+            <button class="skill-card" data-skill="coding" type="button"><span class="skill-icon">⌘</span><strong>Code assistant</strong><small>Build, debug, explain, and improve code.</small><span class="skill-action">Use skill ↗</span></button>
+            <button class="skill-card" data-skill="research" type="button"><span class="skill-icon">⌕</span><strong>Research</strong><small>Break down a topic and compare reliable information.</small><span class="skill-action">Use skill ↗</span></button>
+            <button class="skill-card" data-skill="writing" type="button"><span class="skill-icon">✎</span><strong>Writing studio</strong><small>Draft, rewrite, polish, and organize your writing.</small><span class="skill-action">Use skill ↗</span></button>
+            <button class="skill-card" data-skill="study" type="button"><span class="skill-icon">▤</span><strong>Study partner</strong><small>Learn step by step with examples and practice.</small><span class="skill-action">Use skill ↗</span></button>
+            <button class="skill-card" data-skill="creative" type="button"><span class="skill-icon">✳</span><strong>Creative lab</strong><small>Generate fresh concepts, names, and product ideas.</small><span class="skill-action">Use skill ↗</span></button>
+            <button class="skill-card" data-skill="image" type="button"><span class="skill-icon">▧</span><strong>Image creator</strong><small>Describe an image and CEMEL will create it from your prompt.</small><span class="skill-action">Use skill ↗</span></button>
+          </div>
+        </section>
+
+        <section id="view-settings" class="view hidden">
+          <div class="page-heading"><div class="eyebrow">PREFERENCES</div><h1>Settings</h1><p>Make CEMEL AI work the way you like.</p></div>
+          <div class="settings-card">
+            <div class="settings-section"><div><strong>Default model</strong><small>Choose the model used for new conversations.</small></div><select id="default-model"><option value="cemel">CEMEL-1 FLASH</option><option value="smart">Matalino</option><option value="smarter">Mas Matalino</option><option value="genius">Sobrang Talino</option></select></div>
+            <div class="settings-section"><div><strong>Press Enter to send</strong><small>Use Shift + Enter to add a new line.</small></div><label class="switch"><input id="enter-to-send" type="checkbox" checked><span></span></label></div>
+            <div class="settings-section"><div><strong>Save chat history</strong><small>Conversations are saved on this device.</small></div><span class="settings-value">ON · LOCAL</span></div>
+            <div class="settings-section danger-section"><div><strong>Clear all chat history</strong><small>Delete saved conversations from this device.</small></div><button id="clear-history" class="danger-button" type="button">Clear history</button></div>
+          </div>
+          <p class="settings-footnote">Chat history currently stays on this device and is not synced between devices.</p>
+        </section>
+
+        <section id="view-account" class="view hidden">
+          <div class="page-heading"><div class="eyebrow">YOUR CEMEL ID</div><h1>Account</h1><p>Manage your CEMEL AI account details.</p></div>
+          <div class="account-page-card">
+            <div class="profile-banner"><div class="profile-avatar">C</div><div><strong id="account-display-name">CEMEL member</strong><small id="account-email" class="account-email"></small></div><span class="member-chip">MEMBER</span></div>
+            <div class="account-form">
+              <label for="birthday-input">Birthday</label><input id="birthday-input" type="date">
+              <button id="save-birthday" class="primary-button" type="button">Save birthday</button>
+              <p class="account-note">Your yearly birthday greeting can be scheduled for 9:00 AM. Notifications and exact-alarm permission are required on Android.</p>
+            </div>
+            <div class="account-actions"><div><strong>Sign out</strong><small>Sign out of this CEMEL AI account on this device.</small></div><button id="sign-out" class="danger-button" type="button">Sign out</button></div>
+          </div>
+        </section>
+      </main>
+    </div>
   </div>
+
   <section id="auth-gate" class="auth-gate">
-    <div class="auth-card"><div class="auth-logo"><img src="/icons/cemel-mark.svg" alt=""></div><div class="eyebrow">CEMEL AI ACCOUNT</div><h1 id="auth-title">Welcome back</h1><p class="auth-description">Sign in to use CEMEL AI and keep your account usage protected.</p>
+    <div class="auth-card"><div class="auth-logo"><img src="/icons/cemel-mark.svg" alt=""></div><div class="eyebrow">CEMEL AI ACCOUNT</div><h1 id="auth-title">Welcome back</h1><p class="auth-description">Sign in to keep your account and conversations ready.</p>
       <form id="auth-form"><label for="auth-email">Email address</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required><label for="auth-password">Password</label><input id="auth-password" type="password" minlength="6" autocomplete="current-password" placeholder="At least 6 characters" required><button id="auth-submit" class="auth-submit" type="submit">Sign in</button></form>
       <button id="auth-switch" class="auth-switch" type="button">New to CEMEL AI? Create account</button><p id="auth-status" class="auth-status" role="status"></p><p class="auth-note">Your account is protected by CEMEL AI's server-side usage limits.</p>
     </div>
   </section>
-  <section id="account-panel" class="account-panel hidden"><div class="account-card"><div class="account-head"><strong>Your account</strong><button id="sign-out" type="button">Sign out</button></div><p id="account-email" class="account-email"></p><label for="birthday-input">Birthday</label><input id="birthday-input" type="date"><button id="save-birthday" class="auth-submit" type="button">Save birthday</button><p class="account-note">Birthday reminder is scheduled for 9:00 AM every year. Android notification and exact-alarm permissions are required.</p></div></section>
   <script type="module" src="/src/account.js"></script>
   <script type="module" src="/src/main.js"></script>
 </body>
