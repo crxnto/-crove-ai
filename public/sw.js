@@ -1,4 +1,4 @@
-const CACHE='cemel-ai-shell-v3';
+const CACHE='cemel-ai-shell-v4';
 const SHELL=['/','/manifest.webmanifest','/icons/cemel-mark.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
