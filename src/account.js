@@ -90,7 +90,7 @@ async function signedIn(next) {
   if (!await verify()) throw new Error('Could not verify your session. Please sign in again.');
   hideAuth();
   updateAccountUI();
-  await loadProfile();
+  await loadProfile().catch(() => {});
   window.dispatchEvent(new CustomEvent('cemel:authenticated', { detail: { userId: session.user.id } }));
   document.getElementById('send').disabled = false;
 }
