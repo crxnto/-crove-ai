@@ -1,8 +1,11 @@
 const nativeApp = Boolean(window.Capacitor?.isNativePlatform?.());
 let LocalNotifications = window.Capacitor?.Plugins?.LocalNotifications || null;
-if (nativeApp && !LocalNotifications) {
-  try { ({ LocalNotifications } = await import('@capacitor/local-notifications')); }
-  catch (error) { console.warn('CEMEL notifications plugin unavailable:', error?.message || error); }
+async function ensureLocalNotifications() {
+  if (nativeApp && !LocalNotifications) {
+    try { LocalNotifications = (await import('@capacitor/local-notifications')).LocalNotifications; }
+    catch (error) { console.warn('CEMEL notifications plugin unavailable:', error?.message || error); }
+  }
+  return LocalNotifications;
 }
 const SUPABASE_URL = 'https://atofuefouirlswbbltvm.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_Md9HhCZa7YpOuPIBZtucYw_Muw2j4g9';
@@ -124,8 +127,10 @@ authSwitch.addEventListener('click', () => { setMode(authMode === 'signin' ? 'si
 
 async function scheduleBirthdayGreeting(dateValue) {
   if (!nativeApp) return 'Birthday saved. Notifications are available in the Android app.';
-  const permission = await LocalNotifications.checkPermissions();
-  const granted = permission.display === 'granted' ? permission : await LocalNotifications.requestPermissions();
+  const Notifications = await ensureLocalNotifications();
+  if (!Notifications) throw new Error('Birthday notifications are unavailable in this app build.');
+  const permission = await Notifications.checkPermissions();
+  const granted = permission.display === 'granted' ? permission : await Notifications.requestPermissions();
   if (granted.display !== 'granted') throw new Error('Allow CEMEL AI notifications in Android settings first.');
   const parts = dateValue.split('-').map(Number);
   const month = parts[1];
@@ -133,11 +138,11 @@ async function scheduleBirthdayGreeting(dateValue) {
   if (!month || !day) throw new Error('Invalid birthday date.');
   let exactAlarm = { exact_alarm: 'granted' };
   if (window.Capacitor.getPlatform() === 'android') {
-    exactAlarm = await LocalNotifications.checkExactNotificationSetting();
-    if (exactAlarm.exact_alarm !== 'granted') exactAlarm = await LocalNotifications.changeExactNotificationSetting();
+    exactAlarm = await Notifications.checkExactNotificationSetting();
+    if (exactAlarm.exact_alarm !== 'granted') exactAlarm = await Notifications.changeExactNotificationSetting();
   }
-  await LocalNotifications.cancel({ notifications: [{ id: 13013 }] });
-  await LocalNotifications.schedule({
+  await Notifications.cancel({ notifications: [{ id: 13013 }] });
+  await Notifications.schedule({
     notifications: [{
       id: 13013,
       title: 'Happy Birthday!',
