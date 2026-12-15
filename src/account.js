@@ -1,8 +1,12 @@
-import { LocalNotifications } from '@capacitor/local-notifications';
+const nativeApp = Boolean(window.Capacitor?.isNativePlatform?.());
+let LocalNotifications = window.Capacitor?.Plugins?.LocalNotifications || null;
+if (nativeApp && !LocalNotifications) {
+  try { ({ LocalNotifications } = await import('@capacitor/local-notifications')); }
+  catch (error) { console.warn('CEMEL notifications plugin unavailable:', error?.message || error); }
+}
 const SUPABASE_URL = 'https://atofuefouirlswbbltvm.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_Md9HhCZa7YpOuPIBZtucYw_Muw2j4g9';
 const SESSION_KEY = 'cemel.auth.session.v1';
-const nativeApp = Boolean(window.Capacitor?.isNativePlatform?.());
 let session = null;
 
 const gate = document.getElementById('auth-gate');
