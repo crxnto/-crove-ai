@@ -397,8 +397,21 @@ async function ask(value) {
       if (data.reset_at) message += '\nAvailable again: ' + new Date(data.reset_at).toLocaleString();
       throw new Error(message);
     }
-    if (data.usage) document.getElementById('usage-status').textContent = data.usage.quota >= 2147483647 ? 'Admin access · Unlimited usage' : 'Chats: ' + data.usage.used + '/' + data.usage.quota + ' used';
+    if (data.usage) {
+      const isAdmin = data.usage.quota >= 2147483647;
+      document.getElementById('usage-status').textContent = isAdmin ? 'Admin access · Unlimited usage' : 'Chats: ' + data.usage.used + '/' + data.usage.quota + ' used';
+      if (isAdmin) {
+        const roleChip = document.querySelector('.member-chip');
+        if (roleChip) roleChip.textContent = 'ADMIN';
+      }
+    }
     renderAssistantReply(reply, data.reply);
+    if (data.provider === 'workers-ai-fallback') {
+      const notice = document.createElement('small');
+      notice.className = 'model-fallback-note';
+      notice.textContent = 'The selected model was unavailable, so CEMEL used its backup model for this reply.';
+      reply.prepend(notice);
+    }
     history.push({ role: 'assistant', content: data.reply });
     saveCurrentConversation();
   } catch (error) {
