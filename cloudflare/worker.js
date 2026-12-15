@@ -152,7 +152,7 @@ export default {async fetch(request,env) {
     const isSentis=!image && requestedModel==="genius";
     const options=image
      ? {messages:context,image,max_completion_tokens:1800,temperature:0.5}
-     : {messages:context,max_completion_tokens:isSentis?3000:1800,temperature:isSentis?0.35:0.6,...(isSentis?{reasoning_effort:"medium"}:{})};
+     : {messages:context,max_completion_tokens:isSentis?3000:1800,temperature:isSentis?0.35:0.6,...(isSentis?{reasoning_effort:"medium"}:requestedModel==="smart"?{chat_template_kwargs:{enable_thinking:false}}:{})};
     o=await env.AI.run(image?VISION_MODEL:selectedModel,options);
    }
    let reply=extractReply(o);
@@ -160,6 +160,12 @@ export default {async fetch(request,env) {
     console.warn("CEMEL_SENTIS_EMPTY_RETRY",JSON.stringify({finish_reason:o?.choices?.[0]?.finish_reason,usage:o?.usage}));
     o=await env.AI.run(selectedModel,{messages:context,reasoning_effort:"low",chat_template_kwargs:{enable_thinking:false},max_completion_tokens:2400,temperature:0.25});
     reply=extractReply(o);
+   }
+   if(!reply.trim()&&!image&&requestedModel!=="cemel") {
+    console.warn("CEMEL_MODEL_FALLBACK",requestedModel);
+    const backup=await env.AI.run(MODEL_OPTIONS.smarter,{messages:context,max_completion_tokens:1800,temperature:0.45});
+    const backupReply=extractReply(backup);
+    if(backupReply.trim()) { reply=backupReply; provider="workers-ai-fallback"; }
    }
    if(!reply.trim()) {
     const output=o?.result??o;
