@@ -557,7 +557,10 @@ document.querySelectorAll('[data-skill]').forEach(button => button.addEventListe
   input.focus();
 }));
 document.getElementById('account-button').addEventListener('click', () => showView('account'));
-document.getElementById('settings-button')?.addEventListener('click', () => showView('settings'));
+document.getElementById('settings-button')?.addEventListener('click', () => { showView('settings'); document.body.classList.remove('sidebar-open'); });
+document.getElementById('sidebar-toggle')?.addEventListener('click', () => document.body.classList.toggle('sidebar-open'));
+document.getElementById('sidebar-backdrop')?.addEventListener('click', () => document.body.classList.remove('sidebar-open'));
+document.getElementById('new-chat')?.addEventListener('click', () => document.body.classList.remove('sidebar-open'));
 
 const savedModel = localStorage.getItem(MODEL_KEY) || 'cemel';
 modelSelect.value = savedModel;
