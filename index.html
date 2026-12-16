@@ -17,7 +17,7 @@
     <header class="topbar">
       <div class="brand"><img src="/icons/cemel-mark.svg" alt="" class="brand-icon"><span>CEMEL <b>AI</b></span></div>
       <div class="topbar-right">
-        <div class="status-pill"><i></i><span>YOUR AI WORKSPACE</span></div>
+        
         <label class="model-picker"><span>MODEL</span><select id="model-select" aria-label="Choose AI model">
           <option value="cemel">CEMEL-1 FLASH</option>
           <option value="smart">Celeris 4 · Fast &amp; Real-time</option>
@@ -31,23 +31,15 @@
     <div class="workspace">
       <aside class="sidebar" aria-label="Main navigation">
         <button id="new-chat" class="new-chat" type="button"><span>＋</span> New chat</button>
-        <div class="nav-label">WORKSPACE</div>
-        <nav class="nav-list">
-          <button class="nav-item active" data-view="chat" type="button"><span class="nav-icon">⌂</span> Chat</button>
-          <button class="nav-item" data-view="history" type="button"><span class="nav-icon">◷</span> Chat history</button>
-          <button class="nav-item" data-view="skills" type="button"><span class="nav-icon">✳</span> Skills</button>
-          <button class="nav-item" data-view="settings" type="button"><span class="nav-icon">⚙</span> Settings</button>
-          <button class="nav-item" data-view="account" type="button"><span class="nav-icon">◉</span> Account</button>
-        </nav>
         <div class="sidebar-divider"></div>
         <div class="nav-label recent-label">RECENT CHATS</div>
         <div id="sidebar-history" class="sidebar-history"><p class="empty-recent">Your conversations will appear here.</p></div>
-        <div class="sidebar-footer"><img src="/icons/cemel-mark.svg" alt=""><div><strong>CEMEL AI</strong><small>Created by CT — CEMEL Team</small></div></div>
+        <div class="sidebar-footer"><button id="settings-button" class="sidebar-settings" type="button" aria-label="Settings">⚙</button><img src="/icons/cemel-mark.svg" alt=""><div><strong>CEMEL AI</strong><small>Created by CT — CEMEL Team</small></div></div>
       </aside>
 
       <main class="main-stage">
         <section id="view-chat" class="view active">
-          <div class="chat-heading"><div><div class="eyebrow">CEMEL AI WORKSPACE</div><h1 id="chat-title">New conversation</h1></div><span class="secure-tag">PRIVATE SESSION</span></div>
+          <div class="chat-heading compact-chat-heading"><h1 id="chat-title">New chat</h1></div>
           <div class="chat-scroll" id="chat-scroll">
             <section class="welcome" id="welcome">
               <div class="orb"><img src="/icons/cemel-mark.svg" alt="CEMEL AI"></div>
