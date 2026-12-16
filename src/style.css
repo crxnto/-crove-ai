@@ -24,3 +24,40 @@ body{background:radial-gradient(ellipse at 52% -20%,#251d48 0,transparent 43%),l
 @media(min-width:1000px){.sidebar{width:258px;flex-basis:258px}.chat-scroll{max-width:900px}.composer-area{max-width:850px}}
 
 .model-fallback-note{display:block;margin:0 0 10px;padding:8px 10px;border:1px solid #4a426c;border-radius:9px;background:#1d1a33;color:#cfc2ff;font-size:10px;line-height:1.5}
+
+
+/* Chat-first layout */
+.status-pill,.nav-label,.nav-list{display:none!important}
+.topbar{height:58px;flex-basis:58px;padding:0 16px;border-bottom-color:#282638}
+.workspace{min-height:calc(100dvh - 58px)}
+.sidebar{width:260px;flex-basis:260px;padding:16px 12px 12px;background:#101019;border-right-color:#282638}
+.new-chat{border-color:#38344e;background:#191827;color:#f5f2ff;box-shadow:none;border-radius:13px;padding:11px 13px}
+.new-chat span{color:#b9a4ff}.sidebar-divider{margin:17px 4px 0;background:#292638}
+.recent-label{display:block!important;margin:14px 9px 8px}.recent-chat{color:#c1bdd0;padding:10px;border-radius:9px}
+.sidebar-footer{border-top-color:#292638;gap:9px}.sidebar-settings{width:32px;height:32px;border:1px solid #37334c;border-radius:9px;background:#191827;color:#c9c0e8;font-size:17px}
+.top-account{background:#191827;border-color:#37334c;color:#eeeaff}.account-avatar{background:#a78bfa;color:#130e25}
+.model-picker{background:#171625;border-color:#37334c}.model-picker select{background:#171625;border-color:transparent;color:#eeeaff}
+.main-stage{min-height:calc(100dvh - 58px)}.chat-heading{padding:10px 28px 0}.compact-chat-heading h1{font-size:13px;color:#a9a4b8;font-weight:550}
+.chat-scroll{max-width:900px;padding:10px 28px 20px}.welcome{padding-top:24px}
+.welcome h2{font-family:Inter,system-ui,sans-serif;font-weight:650;letter-spacing:-2.4px}.welcome h2 em{font-family:inherit;font-style:normal;color:#b9a4ff}
+.suggestion{background:#151522;border-color:#302d43}.suggestion:hover,.skill-card:hover{border-color:#7461a8;background:#1a192a}
+.composer-wrap{padding:12px 24px max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#0b0b14 18%)}
+.composer{background:#191827;border-color:#3b3650;border-radius:23px}.attach{background:#191827;border-color:#3b3650;color:#c5b4ff;border-radius:50%}
+.send{background:#b9a4ff;color:#151020;border-radius:50%;height:38px;width:38px}.foot{color:#777286}
+.generated-video{display:block;width:min(100%,640px);max-height:380px;border-radius:13px;background:#000;margin:8px 0}
+.video-download{display:inline-flex;margin:10px 0;padding:10px 15px;border-radius:999px;background:#b9a4ff;color:#151020;text-decoration:none;font-weight:800;font-size:12px}
+.video-meta{display:block;color:#aaa4c3;font-size:10px;margin-top:4px}
+@media(max-width:760px){
+ .topbar{height:54px;flex-basis:54px;padding:0 11px}.brand{font-size:14px;letter-spacing:1.4px;gap:7px}.brand-icon{width:29px;height:29px}
+ .topbar-right{gap:6px}.model-picker{padding:3px 5px}.model-picker>span{display:none}.model-picker select{max-width:132px;font-size:10px;padding:6px 19px 6px 6px}
+ .top-account{padding:4px 7px;font-size:0}.account-avatar{width:25px;height:25px}
+ .workspace{min-height:calc(100dvh - 54px)}.sidebar{width:62px;flex-basis:62px;padding:12px 6px 8px}
+ .new-chat{justify-content:center;padding:9px 0;font-size:0}.new-chat span{font-size:22px}
+ .recent-label,.sidebar-divider,.sidebar-history,.sidebar-footer>div,.sidebar-footer>img{display:none!important}
+ .sidebar-footer{justify-content:center;padding:10px 0 2px;border:0}.sidebar-settings{width:36px;height:36px}
+ .main-stage{min-height:calc(100dvh - 54px)}.chat-scroll{padding:10px 12px 14px}.chat-heading{padding:7px 14px 0}
+ .welcome{margin:auto auto 18px;padding:16px 0 5px}.welcome h2{font-size:34px}.welcome-copy{font-size:12px;padding:0 12px}
+ .suggestions{grid-template-columns:1fr;gap:7px}.suggestion{min-height:65px;padding:10px 10px 10px 40px}.suggestion-icon{top:12px;left:12px}
+ .composer-wrap{padding:9px 10px max(12px,env(safe-area-inset-bottom))}.composer-area{gap:6px}.attach{width:38px;height:38px}
+ .composer{padding:8px 8px 8px 12px}.send{width:35px;height:35px}.msg{max-width:95%;padding:11px 12px}
+}
