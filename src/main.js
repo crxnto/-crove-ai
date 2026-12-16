@@ -331,6 +331,11 @@ async function generateMp4(prompt, reply) {
   const w=1280,h=720,fps=24,duration=6,canvas=document.createElement('canvas');
   canvas.width=w; canvas.height=h;
   const ctx=canvas.getContext('2d',{alpha:false});
+  let scene=null;
+  try {
+    const sceneData=await window.CEMEL.generateImage(prompt + ', cinematic film still, rich detailed scene, dramatic lighting, no words, no typography, widescreen composition');
+    scene=new Image(); scene.src=sceneData; await scene.decode();
+  } catch (e) { console.warn('CEMEL video keyframe unavailable; using generated motion background.',e); }
   const parts=prompt.trim().split(/[.!?;]+/).filter(Boolean);
   const heading=(parts[0]||prompt).trim().slice(0,120);
   const subtitle=(parts.slice(1).join('. ')||'Created with CEMEL AI').trim().slice(0,180);
@@ -344,8 +349,7 @@ async function generateMp4(prompt, reply) {
   await new Promise(resolve=>{
     const draw=now=>{
       const t=Math.min(1,(now-start)/(duration*1000)), pulse=.5+.5*Math.sin(t*Math.PI*2);
-      const bg=ctx.createLinearGradient(0,0,w,h); bg.addColorStop(0,'#090817');bg.addColorStop(.55,'#21164b');bg.addColorStop(1,'#080d1c');
-      ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+      if(scene){const scale=Math.max(w/scene.width,h/scene.height)*(1+t*.08),sw=scene.width*scale,sh=scene.height*scale;ctx.drawImage(scene,(w-sw)/2+Math.sin(t*Math.PI)*18,(h-sh)/2,sw,sh);const shade=ctx.createLinearGradient(0,0,0,h);shade.addColorStop(0,'rgba(5,4,15,.62)');shade.addColorStop(.5,'rgba(8,6,20,.35)');shade.addColorStop(1,'rgba(5,4,15,.72)');ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);}else{const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#090817');bg.addColorStop(.55,'#21164b');bg.addColorStop(1,'#080d1c');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);}
       for(let i=0;i<5;i++){const x=w*(.12+i*.19)+Math.sin(t*5+i)*55,y=h*(.2+(i%3)*.27)+Math.cos(t*4+i)*45,r=100+pulse*35,g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(165,130,255,.22)');g.addColorStop(1,'rgba(165,130,255,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);}
       ctx.textAlign='center';ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='700 20px Arial';ctx.fillText('CEMEL AI  •  VIDEO STUDIO',w/2,112);
       ctx.fillStyle='#fff';ctx.font='800 64px Arial';
@@ -363,7 +367,7 @@ async function generateMp4(prompt, reply) {
   const {FFmpeg}=await import('https://esm.sh/@ffmpeg/ffmpeg@0.12.10');
   const {toBlobURL}=await import('https://esm.sh/@ffmpeg/util@0.12.2');
   const ffmpeg=new FFmpeg();
-  const base='https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd';
+  const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm';
   await ffmpeg.load({coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});
   await ffmpeg.writeFile('input.webm',new Uint8Array(await webm.arrayBuffer()));
   await ffmpeg.exec(['-i','input.webm','-c:v','libx264','-preset','ultrafast','-pix_fmt','yuv420p','-movflags','+faststart','output.mp4']);
@@ -372,7 +376,7 @@ async function generateMp4(prompt, reply) {
   reply.replaceChildren();
   const video=document.createElement('video');video.className='generated-video';video.controls=true;video.playsInline=true;video.src=url;
   const link=document.createElement('a');link.className='video-download';link.href=url;link.download='cemel-ai-video-'+Date.now()+'.mp4';link.textContent='↓ Download MP4';
-  const meta=document.createElement('small');meta.className='video-meta';meta.textContent='MP4 · 1280×720 · 24 FPS · 6 seconds · rendered on this device';
+  const meta=document.createElement('small');meta.className='video-meta';meta.textContent='MP4 · 1280×720 · 24 FPS · 6 seconds · AI keyframe with animated camera motion · rendered on this device';
   reply.append(video,link,meta);return {size:blob.size};
 }
 async function generateVideoFromPrompt(prompt, originalText) {
