@@ -14,7 +14,7 @@
 </head>
 <body>
   <div class="app">
-    <header class="topbar">
+    <header class="topbar"><button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Open chat menu">☰</button>
       <div class="brand"><img src="/icons/cemel-mark.svg" alt="" class="brand-icon"><span>CEMEL <b>AI</b></span></div>
       <div class="topbar-right">
         
@@ -28,6 +28,7 @@
       </div>
     </header>
 
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
     <div class="workspace">
       <aside class="sidebar" aria-label="Main navigation">
         <button id="new-chat" class="new-chat" type="button"><span>＋</span> New chat</button>
