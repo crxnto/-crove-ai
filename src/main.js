@@ -312,6 +312,77 @@ function clearImage() {
   imagePreview.classList.add('hidden');
   updateSendState();
 }
+function videoCommand(text) {
+  const match = text.match(/^\s*\/(?:generate\s+video|video)\b\s*[:,\-]?\s*/i);
+  return match ? { matched: true, prompt: text.slice(match[0].length).trim() } : { matched: false, prompt: text };
+}
+function wrapVideoText(ctx, text, maxWidth) {
+  const lines=[]; let line='';
+  for (const word of text.split(/\s+/)) {
+    const test=line ? line+' '+word : word;
+    if (ctx.measureText(test).width>maxWidth && line) { lines.push(line); line=word; } else line=test;
+  }
+  if(line) lines.push(line); return lines;
+}
+async function generateMp4(prompt, reply) {
+  if(!prompt) throw new Error('Add a description after /GENERATE VIDEO.');
+  if(!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error('This device does not support video recording.');
+  reply.textContent='Creating your animated video…';
+  const w=1280,h=720,fps=24,duration=6,canvas=document.createElement('canvas');
+  canvas.width=w; canvas.height=h;
+  const ctx=canvas.getContext('2d',{alpha:false});
+  const parts=prompt.trim().split(/[.!?;]+/).filter(Boolean);
+  const heading=(parts[0]||prompt).trim().slice(0,120);
+  const subtitle=(parts.slice(1).join('. ')||'Created with CEMEL AI').trim().slice(0,180);
+  const stream=canvas.captureStream(fps);
+  const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x))||'';
+  const recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:3000000}:{videoBitsPerSecond:3000000});
+  const chunks=[]; recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data);};
+  const started=new Promise((resolve,reject)=>{recorder.onstart=resolve;recorder.onerror=()=>reject(new Error('Recording failed.'));});
+  recorder.start(250); await started;
+  const start=performance.now();
+  await new Promise(resolve=>{
+    const draw=now=>{
+      const t=Math.min(1,(now-start)/(duration*1000)), pulse=.5+.5*Math.sin(t*Math.PI*2);
+      const bg=ctx.createLinearGradient(0,0,w,h); bg.addColorStop(0,'#090817');bg.addColorStop(.55,'#21164b');bg.addColorStop(1,'#080d1c');
+      ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+      for(let i=0;i<5;i++){const x=w*(.12+i*.19)+Math.sin(t*5+i)*55,y=h*(.2+(i%3)*.27)+Math.cos(t*4+i)*45,r=100+pulse*35,g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(165,130,255,.22)');g.addColorStop(1,'rgba(165,130,255,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);}
+      ctx.textAlign='center';ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='700 20px Arial';ctx.fillText('CEMEL AI  •  VIDEO STUDIO',w/2,112);
+      ctx.fillStyle='#fff';ctx.font='800 64px Arial';
+      const lines=wrapVideoText(ctx,heading,1000).slice(0,3), block=lines.length*78;
+      lines.forEach((line,i)=>ctx.fillText(line,w/2,h/2-block/2+i*78+Math.sin(t*Math.PI)*10));
+      ctx.fillStyle='rgba(238,233,255,.84)';ctx.font='27px Arial';
+      wrapVideoText(ctx,subtitle,920).slice(0,2).forEach((line,i)=>ctx.fillText(line,w/2,h/2+block/2+52+i*38));
+      ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='17px Arial';ctx.fillText('CREATED WITH CEMEL AI',w/2,h-55);
+      if(t<1)requestAnimationFrame(draw);else resolve();
+    };requestAnimationFrame(draw);
+  });
+  const webm=await new Promise((resolve,reject)=>{recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||'video/webm'}));try{recorder.stop();}catch(e){reject(e);}});
+  stream.getTracks().forEach(track=>track.stop());
+  reply.textContent='Converting to MP4… Downloading the video engine for first-time use.';
+  const {FFmpeg}=await import('https://esm.sh/@ffmpeg/ffmpeg@0.12.10');
+  const {toBlobURL}=await import('https://esm.sh/@ffmpeg/util@0.12.2');
+  const ffmpeg=new FFmpeg();
+  const base='https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd';
+  await ffmpeg.load({coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});
+  await ffmpeg.writeFile('input.webm',new Uint8Array(await webm.arrayBuffer()));
+  await ffmpeg.exec(['-i','input.webm','-c:v','libx264','-preset','ultrafast','-pix_fmt','yuv420p','-movflags','+faststart','output.mp4']);
+  const data=await ffmpeg.readFile('output.mp4');ffmpeg.terminate();
+  const blob=new Blob([data.buffer],{type:'video/mp4'}),url=URL.createObjectURL(blob);
+  reply.replaceChildren();
+  const video=document.createElement('video');video.className='generated-video';video.controls=true;video.playsInline=true;video.src=url;
+  const link=document.createElement('a');link.className='video-download';link.href=url;link.download='cemel-ai-video-'+Date.now()+'.mp4';link.textContent='↓ Download MP4';
+  const meta=document.createElement('small');meta.className='video-meta';meta.textContent='MP4 · 1280×720 · 24 FPS · 6 seconds · rendered on this device';
+  reply.append(video,link,meta);return {size:blob.size};
+}
+async function generateVideoFromPrompt(prompt, originalText) {
+  welcome.classList.add('hidden');history.push({role:'user',content:originalText});addMessage('user',originalText);saveCurrentConversation();
+  busy=true;updateSendState();const reply=addMessage('assistant','Starting video studio…');
+  try{const result=await generateMp4(prompt,reply);history.push({role:'assistant',content:'MP4 video generated ('+Math.round(result.size/1024)+' KB).'});saveCurrentConversation();}
+  catch(error){reply.className='error';reply.textContent=(error.message||'Video generation failed.')+' Check your connection and try again.';history.push({role:'assistant',content:reply.textContent});saveCurrentConversation();}
+  finally{busy=false;updateSendState();input.focus();}
+}
+
 function imageCommand(text) {
   const pattern = /^\s*\/(?:generate\s+of\s+image|generate\s+image|image)\b\s*[:,\-]?\s*/i;
   if (pattern.test(text)) return { matched: true, prompt: text.replace(pattern, '').trim() };
@@ -364,6 +435,8 @@ async function generateFromPrompt(prompt, originalText) {
 async function ask(value) {
   const prompt = (value || '').trim();
   if ((!prompt && !selectedImage) || busy) return;
+  const videoIntent = videoCommand(prompt);
+  if (videoIntent.matched && !selectedImage) { input.value = ''; input.style.height = 'auto'; await generateVideoFromPrompt(videoIntent.prompt, prompt); return; }
   const imageIntent = imageCommand(prompt);
   if (imageIntent.matched && !selectedImage) {
     input.value = '';
@@ -480,6 +553,7 @@ document.querySelectorAll('[data-skill]').forEach(button => button.addEventListe
   input.focus();
 }));
 document.getElementById('account-button').addEventListener('click', () => showView('account'));
+document.getElementById('settings-button')?.addEventListener('click', () => showView('settings'));
 
 const savedModel = localStorage.getItem(MODEL_KEY) || 'cemel';
 modelSelect.value = savedModel;
